@@ -1,0 +1,42 @@
+public class OpportunityTriggerHandler { 
+      /*
+     Scenario 6: Prevent Opportunity Stage Changes
+    Requirement: If an Opportunity Stage is already Closed Won, prevent users from changing it to another stage.
+                 Other Opportunity updates should be allowed.
+    */
+    public static void stopStageChageClosedWon(List<Opportunity> oppList, Map<Id, Opportunity> oldOppMap){
+        for (Opportunity opp : oppList) {
+        Opportunity oldOpp = oldOppMap.get(opp.Id);
+        
+            if(oldOpp.StageName == 'Closed Won' && opp.StageName!=oldOpp.StageName){
+                opp.addError('You can not select opportunity stage to closed won during creation opportunity');
+            } 
+        }
+    }
+    
+    
+    
+    
+     /*  
+     Scenario 7: Create a Task When Opportunity Is Won
+    Requirement: Whenever an Opportunity Stage changes to Closed Won.
+    */ 
+    public static void OpportunityStageChangeCreatetTask(List<Opportunity> oppList, Map<Id, Opportunity> oldMap){
+        List<Task> taskList = new List<Task>();
+        for(Opportunity opp : oppList){
+            Opportunity oldOpp = oldMap.get(opp.Id);
+            if(opp.StageName == 'Closed Won' && oldOpp.StageName!='Closed Won'){
+                Task t = new Task();
+                t.Subject = 'Follow up with Customer';
+                t.Status = 'Not started';
+                t.OwnerId = opp.OwnerId;
+                t.WhatId =  opp.Id;
+                taskList.add(t);
+            }
+        }
+        if(!taskList.isEmpty()){
+            insert taskList;
+        }
+    }
+   
+}
